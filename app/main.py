@@ -358,8 +358,12 @@ def update_calculation(
         raise HTTPException(status_code=404, detail="Calculation not found.")
 
     if calculation_update.inputs is not None:
-        calculation.inputs = calculation_update.inputs
-        calculation.result = calculation.get_result()
+        try:
+            calculation.inputs = calculation_update.inputs
+            calculation.result = calculation.get_result()
+        except ValueError as exc:
+            db.rollback()
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     calculation.updated_at = datetime.utcnow()
     db.commit()

@@ -54,6 +54,8 @@
           <option value="subtraction">Subtraction</option>
           <option value="multiplication">Multiplication</option>
           <option value="division">Division</option>
+          <option value="exponentiation">Exponentiation (x^y)</option>
+          <option value="modulus">Modulus (%)</option>
         </select>
       </div>
       <!-- Inputs -->
@@ -406,6 +408,34 @@ document.addEventListener('DOMContentLoaded', function() {
     const originalButtonContent = submitButton.innerHTML;
     
     const inputsVal = document.getElementById('calcInputs').value;
+    const advancedType = document.getElementById('calcType').value;
+    const advancedRaw = inputsVal;
+
+    if (['exponentiation', 'modulus'].includes(advancedType)) {
+      const parts = advancedRaw.split(',').map(v => v.trim());
+
+      if (parts.length !== 2 || parts.some(
+          v => !v || !Number.isFinite(Number(v))
+          || Number(v) !== parseFloat(v)
+      )) {
+        showError('Please enter exactly two valid numbers.');
+        return;
+      }
+
+      const [a, b] = parts.map(Number);
+
+      if (advancedType === 'modulus' && b === 0) {
+        showError('Modulus by zero is not allowed.');
+        return;
+      }
+
+      if (advancedType === 'exponentiation' &&
+          !Number.isFinite(Math.pow(a, b))) {
+        showError('Invalid or excessively large power.');
+        return;
+      }
+    }
+
     const inputs = inputsVal.split(',')
       .map(num => parseFloat(num.trim()))
       .filter(num => !isNaN(num));

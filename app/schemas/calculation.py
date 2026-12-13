@@ -36,6 +36,8 @@ class CalculationType(str, Enum):
     SUBTRACTION = "subtraction"
     MULTIPLICATION = "multiplication"
     DIVISION = "division"
+    EXPONENTIATION = "exponentiation"
+    MODULUS = "modulus"
 
 class CalculationBase(BaseModel):
     """
@@ -49,7 +51,7 @@ class CalculationBase(BaseModel):
     """
     type: CalculationType = Field(
         ...,  # The ... means this field is required
-        description="Type of calculation (addition, subtraction, multiplication, division)",
+        description="Type of calculation (addition, subtraction, multiplication, division, exponentiation, modulus)",
         example="addition"
     )
     inputs: List[float] = Field(
@@ -126,6 +128,16 @@ class CalculationBase(BaseModel):
         """
         if len(self.inputs) < 2:
             raise ValueError("At least two numbers are required for calculation")
+        if self.type in (
+            CalculationType.EXPONENTIATION,
+            CalculationType.MODULUS,
+        ):
+            if len(self.inputs) != 2:
+                raise ValueError("Exactly two numbers are required.")
+
+            if self.type == CalculationType.MODULUS and self.inputs[1] == 0:
+                raise ValueError("Modulus by zero is not allowed.")
+
         if self.type == CalculationType.DIVISION:
             # Prevent division by zero (skip the first value as numerator)
             if any(x == 0 for x in self.inputs[1:]):

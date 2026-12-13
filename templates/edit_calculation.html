@@ -287,6 +287,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       case 'multiplication':
         result = inputs.reduce((a, b) => a * b, 1);
         break;
+      case 'exponentiation':
+        if (inputs.length !== 2) return 'Enter exactly two numbers';
+        result = Math.pow(inputs[0], inputs[1]);
+        if (!Number.isFinite(result)) return 'Invalid power';
+        break;
+      case 'modulus':
+        if (inputs.length !== 2) return 'Enter exactly two numbers';
+        if (inputs[1] === 0) return 'Cannot use zero as divisor';
+        result = inputs[0] % inputs[1];
+        if (result !== 0 && Math.sign(result) !== Math.sign(inputs[1])) {
+          result += inputs[1];
+        }
+        break;
       case 'division':
         // Avoid division by zero
         if (inputs.some((value, index) => index > 0 && value === 0)) {
@@ -326,6 +339,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         break;
       case 'multiplication':
         operator = '×';
+        break;
+      case 'exponentiation':
+        operator = '^';
+        break;
+      case 'modulus':
+        operator = '%';
         break;
       case 'division':
         operator = '÷';
@@ -424,6 +443,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     const originalButtonContent = submitButton.innerHTML;
     
     // Parse input string into an array of floats
+    const advancedType = calcTypeInput.value;
+    const advancedRaw = calcInputsInput.value;
+
+    if (['exponentiation', 'modulus'].includes(advancedType)) {
+      const parts = advancedRaw.split(',').map(v => v.trim());
+
+      if (parts.length !== 2 || parts.some(
+          v => !v || !Number.isFinite(Number(v))
+          || Number(v) !== parseFloat(v)
+      )) {
+        showError('Please enter exactly two valid numbers.');
+        return;
+      }
+
+      const [a, b] = parts.map(Number);
+
+      if (advancedType === 'modulus' && b === 0) {
+        showError('Modulus by zero is not allowed.');
+        return;
+      }
+
+      if (advancedType === 'exponentiation' &&
+          !Number.isFinite(Math.pow(a, b))) {
+        showError('Invalid or excessively large power.');
+        return;
+      }
+    }
+
     const newInputs = calcInputsInput.value
       .split(',')
       .map(num => parseFloat(num.trim()))

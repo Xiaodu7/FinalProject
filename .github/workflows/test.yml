@@ -54,7 +54,7 @@ jobs:
           source venv/bin/activate
           
           # 1) Unit tests
-          pytest tests/unit/ --cov=src --junitxml=test-results/junit.xml
+          pytest tests/unit/ --cov=app --junitxml=test-results/junit.xml
           
           # 2) Integration tests
           pytest tests/integration/
@@ -99,8 +99,8 @@ jobs:
         with:
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/assignment14:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/assignment14:${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/finalproject:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/finalproject:${{ github.sha }}
           platforms: linux/amd64,linux/arm64
-          cache-from: type=registry,ref=${{ secrets.DOCKERHUB_USERNAME }}/assignment14:cache
+          cache-from: type=registry,ref=${{ secrets.DOCKERHUB_USERNAME }}/finalproject:cache
           cache-to: type=inline,mode=max

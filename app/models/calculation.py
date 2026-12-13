@@ -178,6 +178,8 @@ class AbstractCalculation:
             'subtraction': Subtraction,
             'multiplication': Multiplication,
             'division': Division,
+            'exponentiation': Exponentiation,
+            'modulus': Modulus,
         }
         calculation_class = calculation_classes.get(calculation_type.lower())
         if not calculation_class:
@@ -354,3 +356,52 @@ class Division(Calculation):
                 raise ValueError("Cannot divide by zero.")
             result /= value
         return result
+
+
+class Exponentiation(Calculation):
+    """Raise the first number to the power of the second."""
+
+    __mapper_args__ = {"polymorphic_identity": "exponentiation"}
+
+    def get_result(self) -> float:
+        import math
+
+        if len(self.inputs) != 2:
+            raise ValueError("Exponentiation requires exactly two numbers.")
+
+        base, exponent = self.inputs
+
+        if not all(math.isfinite(n) for n in self.inputs):
+            raise ValueError("Inputs must be finite numbers.")
+
+        try:
+            result = math.pow(base, exponent)
+        except (OverflowError, ValueError) as exc:
+            raise ValueError("Invalid or excessively large power.") from exc
+
+        if not math.isfinite(result):
+            raise ValueError("Result must be finite.")
+
+        return result
+
+
+class Modulus(Calculation):
+    """Return the remainder of a division."""
+
+    __mapper_args__ = {"polymorphic_identity": "modulus"}
+
+    def get_result(self) -> float:
+        import math
+
+        if len(self.inputs) != 2:
+            raise ValueError("Modulus requires exactly two numbers.")
+
+        dividend, divisor = self.inputs
+
+        if not all(math.isfinite(n) for n in self.inputs):
+            raise ValueError("Inputs must be finite numbers.")
+
+        if divisor == 0:
+            raise ValueError("Modulus by zero is not allowed.")
+
+        return dividend % divisor

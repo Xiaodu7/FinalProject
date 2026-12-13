@@ -1,5 +1,39 @@
-# Module 14 Reflection
+# Final Project Reflection
 
-I first tested the calculator in the browser. I created an addition with 8 and 2, then changed the second number to 5 and checked that the result was still 13 after refreshing. I used the same steps in a Playwright test. I also tested what a user sees when they enter only one number or try to open the dashboard before logging in.
+For my final project, I decided to add exponentiation and modulus
+to the calculator application from Module 14. I chose these features
+because I wanted to extend the existing application and practice
+working with both the backend and frontend.
 
-The hardest part was getting the app through GitHub Actions after it worked locally. Playwright could not install Chromium on the original runner, so I switched the test job to Ubuntu 24.04. Later, the login page loaded after I upgraded to Python 3.11, but the authentication tests caught a problem with the old Redis client. That showed me why checking one page is only a first step. After fixing the client and updating the image dependencies, the tests, security scan, and Docker Hub deployment all passed.
+At first, I thought adding two calculation types would be fairly
+simple. However, I realized that I also needed to update the
+SQLAlchemy models, Pydantic validation, frontend options, calculation
+preview, and automated tests. This helped me better understand how
+different components of a web application work together.
+
+One challenge I encountered was setting up my local development
+environment. My default Python version was 3.14, while the project
+used Python 3.11. I solved this problem by creating a separate Conda
+environment. I also experienced a compatibility issue between
+Playwright and my Ubuntu version, which took some time to resolve.
+
+Another interesting issue occurred during testing. One of the
+existing integration tests expected modulus to be an unsupported
+calculation type. Since I had added modulus as a new feature, the
+test failed. I changed the test to use an unsupported operation
+so that it could continue checking the original error-handling
+behavior.
+
+After fixing the issue, I completed the local test run with
+136 passed tests, one skipped test, and 86% overall code coverage.
+
+Throughout this course, I became more comfortable using GitHub,
+Docker, automated testing, and CI/CD pipelines. Before taking this
+course, I usually focused more on whether my code could produce
+the correct result. Now I pay more attention to testing, error
+handling, maintainability, and deployment.
+
+Overall, this project helped me connect many of the concepts
+introduced throughout the semester. I believe these skills will
+also be useful for my future research projects, especially when
+I need to develop reproducible applications and experiments.
